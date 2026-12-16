@@ -71,7 +71,7 @@ CRITICAL: You MUST base your Thumbnail Image Prompt and Video Scene 1 Prompt hea
 Follow the system instructions to plan the visual scenario.`;
 
       const response = await ai.models.generateContent({
-        model: 'gemini-3.6-flash',
+        model: 'gemini-4-hydrogen',
         contents: prompt,
         config: {
           systemInstruction: SYSTEM_PROMPT

@@ -178,9 +178,9 @@ export const runMultiAgentSystem = async (
     const plannerOutput = await callAgent(
       TOPIC_PLANNER_PROMPT, 
       plannerPrompt, 
-      "gemini-3.6-flash", 
+      "gemini-4-hydrogen", 
       undefined, undefined, false, 5, 
-      ["gemini-3.6-flash", "gemini-3.6-flash"]
+      ["gemini-4-hydrogen", "gemini-4-hydrogen"]
     );
     if (plannerOutput.startsWith("오류 발생:")) throw new Error(plannerOutput);
     plannerRes = { role: "기획 작성자", content: plannerOutput };
@@ -207,9 +207,9 @@ export const runMultiAgentSystem = async (
     const reviewerOutput = await callAgent(
       TOPIC_REVIEWER_PROMPT, 
       reviewerPrompt, 
-      "gemini-3.6-flash", 
+      "gemini-4-hydrogen", 
       undefined, undefined, false, 5, 
-      ["gemini-3.6-flash", "gemini-3.6-flash"]
+      ["gemini-4-hydrogen", "gemini-4-hydrogen"]
     );
 
     if (reviewerOutput.startsWith("오류 발생:")) {

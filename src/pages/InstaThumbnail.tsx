@@ -43,8 +43,8 @@ declare global {
 
 const MODELS: { id: ImageModel; name: string; description: string }[] = [
   { 
-    id: 'gemini-nano-banana-2.1', 
-    name: 'Nano Banana 2.1', 
+    id: 'gemini-nano-banana-3', 
+    name: 'Nano Banana 3', 
     description: '' 
   }
 ];
@@ -63,7 +63,7 @@ const DEFAULT_STYLE = "Vibrant, high-quality 3D render style, clean lighting, In
 export default function InstaThumbnail() {
   const [title, setTitle] = useState('');
   const [secondImageText, setSecondImageText] = useState('오리한의원과 함께하는\n건강한 다이어트');
-  const [selectedModel, setSelectedModel] = useState<ImageModel>('gemini-nano-banana-2.1');
+  const [selectedModel, setSelectedModel] = useState<ImageModel>('gemini-nano-banana-3');
   const [selectedSize, setSelectedSize] = useState<ImageSize>('2K');
   const [selectedRatio, setSelectedRatio] = useState<AspectRatio>('9:16');
   const [referenceImages, setReferenceImages] = useState<RefImage[]>([]);

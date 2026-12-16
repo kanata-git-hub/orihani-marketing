@@ -445,7 +445,7 @@ export async function generateBlogPost(
 
   let attempt = 0;
   let response;
-  let currentModel = "gemini-3.6-flash";
+  let currentModel = "gemini-4-hydrogen";
 
   while (attempt < maxRetries) {
     try {
@@ -468,12 +468,12 @@ export async function generateBlogPost(
       const isNotFound = e?.message?.includes('404') || e?.status === 404 || String(e).includes('404');
       
       if ((isOverloaded || isNotFound) && attempt < maxRetries) {
-        if (currentModel === "gemini-3.6-flash") {
-            currentModel = "gemini-3.6-flash";
-        } else if (currentModel === "gemini-3.6-flash") {
+        if (currentModel === "gemini-4-hydrogen") {
+            currentModel = "gemini-4-hydrogen";
+        } else if (currentModel === "gemini-4-hydrogen") {
             currentModel = "gemini-3.5-flash-lite";
         } else {
-            currentModel = "gemini-3.6-flash";
+            currentModel = "gemini-4-hydrogen";
         }
 
         const waitTime = Math.pow(2, attempt) * 2000 + Math.random() * 1000;

@@ -41,6 +41,35 @@ test('only one five-second clip is accepted before analysis',()=>{
 test('numbers become Korean readings while subtitle text stays intact',()=>{
  assert.equal(spokenNumbers('3명이 15초 동안 1%를 20개로'),'세 명이 십오 초 동안 일 퍼센트를 스무 개로');assert.equal(spokenNumbers('07:00에 1,000원'),'일곱 시에 천 원');assert.equal(marketingSource(record(raw)).plan.captions[0].text,'배터리가 방전됐네');
 });
+test('editor transcription defaults to Transcribe 1 with Korean word timing and respects overrides', async t => {
+  const renderModule = require(path.join(compiled, 'server/editor/render.js'));
+  const {transcribe} = require(path.join(compiled, 'server/editor/transcribe.js'));
+  const dir = fs.mkdtempSync(path.join(compiled, 'transcribe-'));
+  const env = process.env;
+  t.after(() => { process.env = env; fs.rmSync(dir, {recursive:true, force:true}); });
+  process.env = {...env, GEMINI_API_KEY:'test'};
+  delete process.env.EDITOR_TRANSCRIBE_MODEL;
+  t.mock.method(renderModule, 'inspect', async () => ({duration:5, video:true, audio:true}));
+  t.mock.method(renderModule, 'command', async () => fs.writeFileSync(path.join(dir, 'analysis.wav'), 'mock audio'));
+  const requests = [];
+  t.mock.method(globalThis, 'fetch', async (_url, options) => {
+    requests.push(JSON.parse(options.body));
+    return Response.json({steps:[{type:'model_output',content:[{annotations:[
+      {type:'word_info',text:'안녕',start_offset:'0.100s',end_offset:'0.800s'}
+    ]}]}]});
+  });
+  for (const model of ['gemini-transcribe-1', 'custom-model']) {
+    if (model === 'custom-model') process.env.EDITOR_TRANSCRIBE_MODEL = model;
+    const result = await transcribe('sample.mp4', dir, new AbortController().signal, 5);
+    assert.equal(result.model, model);
+    assert.equal(result.words[0].text, '안녕');
+    assert.equal(requests.at(-1).model, model);
+    assert.deepEqual(requests.at(-1).generation_config.transcription_config, {
+      language_codes:['ko-KR'], mode:{type:'verbatim', timestamp_granularities:['word']}
+    });
+  }
+});
+
 test('word timing aligns captions and preserves dialogue windows',()=>{
  const words=parseWords({steps:[{type:'model_output',content:[{annotations:[{type:'word_info',text:'안녕',start_offset:'0.100s',end_offset:'0.800s'},{type:'word_info',text:'친구야',start_offset:'0.900s',end_offset:'1.400s'}]}]}]});
  const c=alignCaptions([{text:'안녕 친구야',start:0,end:5}],words)[0];assert.equal(c.start,.1);assert.equal(c.end,1.4);assert.equal(c.review,undefined);assert.ok(alignCaptions([{text:'다른 문장',start:0,end:5}],words)[0].review);

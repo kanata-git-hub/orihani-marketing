@@ -11,7 +11,7 @@ export async function transcribe(file:string,dir:string,signal:AbortSignal,expec
   if(!meta.audio)return {words:[],model:'no-audio'};
   await command(process.env.FFMPEG_PATH||'ffmpeg',['-y','-nostdin',...mediaInput(file),'-t','16','-vn','-ac','1','-ar','16000','-c:a','pcm_s16le','analysis.wav'],dir,signal);
   if(!process.env.GEMINI_API_KEY)throw Error('서버의 Gemini 키 설정이 필요합니다.');
-  const model=process.env.EDITOR_TRANSCRIBE_MODEL||'gemini-3.5-transcribe';
+  const model=process.env.EDITOR_TRANSCRIBE_MODEL||'gemini-transcribe-1';
   const data=(await readFile(path.join(dir,'analysis.wav'))).toString('base64');
   const response=await fetch('https://generativelanguage.googleapis.com/v1beta/interactions',{
     method:'POST',headers:{'x-goog-api-key':process.env.GEMINI_API_KEY,'Content-Type':'application/json'},signal,
